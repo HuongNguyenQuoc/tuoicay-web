@@ -1,0 +1,10 @@
+/* Extras that the prototype did not need. Uses the prototype's CSS variables. */
+.form-error {
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--danger-border);
+  border-radius: 8px;
+  background: var(--danger-bg);
+  color: var(--danger);
+  font-size: 13.5px;
+}
