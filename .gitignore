@@ -21,3 +21,8 @@ coverage/
 next-env.d.ts
 npm-debug.log*
 
+
+# ---- Vite build ----
+dist/
+dist-ssr/
+*.local
