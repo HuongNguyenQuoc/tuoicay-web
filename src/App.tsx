@@ -8,6 +8,7 @@ import { sections, sectionKeys, type Workspace } from './api/workspace'
 import { Icon } from './components/Ui'
 import HomePage from './pages/HomePage'
 import ResultPage from './pages/ResultPage'
+import { Analyze, History } from './pages/GardenPages'
 import Settings from './pages/Settings'
 import LoginPage from './pages/LoginPage'
 
@@ -85,6 +86,13 @@ function Shell() {
             <NavLink to="/" end>
               Tổng quan
             </NavLink>
+            <NavLink to="/analyze">Phân tích ảnh</NavLink>
+            <NavLink
+              to="/history"
+              className={(s) => (s.isActive || pathname.startsWith('/analyses/') ? 'active' : '')}
+            >
+              Lịch sử
+            </NavLink>
             <div className="settings-menu">
               <button
                 className={settings || pathname.startsWith('/settings') ? 'active' : ''}
@@ -161,6 +169,8 @@ export default function App() {
           <Route path="/login" element={<LoginPage />} />
           <Route element={<Protected />}>
             <Route index element={<HomePage />} />
+            <Route path="analyze" element={<Analyze />} />
+            <Route path="history" element={<History />} />
             <Route path="analyses/:id" element={<ResultPage />} />
             <Route path="settings" element={<Navigate to="/settings/appearance" replace />} />
             <Route path="settings/:section" element={<Settings />} />
