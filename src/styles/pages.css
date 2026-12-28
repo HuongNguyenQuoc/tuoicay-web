@@ -34,3 +34,102 @@
 .toggle img {
   width: auto;
 }
+.back {
+  font-size: 14px;
+  color: var(--secondary);
+  margin-bottom: 12px;
+}
+.result-heading p {
+  margin-top: 5px;
+  font-size: 14px;
+}
+.picture {
+  position: relative;
+  scroll-margin-top: 80px;
+}
+.picture > .original,
+.picture > img {
+  width: 100%;
+  height: auto;
+  border-radius: 18px;
+}
+.leaf-filters {
+  margin: 14px 0 8px;
+}
+.leaf-list {
+  max-height: min(420px, 50svh);
+  overflow-y: auto;
+}
+.leaf-list .leaf-row:focus-visible {
+  outline-offset: -3px;
+}
+.metadata {
+  font-size: 13px;
+  margin: 16px 0 26px;
+}
+.leaf-row {
+  width: 100%;
+  background: none;
+  border-radius: 0;
+  border-top: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: 80px 1fr 30% 50px;
+  text-align: left;
+  padding: 12px 0;
+  margin-top: 6px;
+  font-weight: 400;
+}
+.leaf-row span:first-child:before {
+  content: '';
+  background: var(--solid);
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 10px;
+}
+.leaf-row[data-active='true'] {
+  background: var(--tint);
+}
+.leaf-row b {
+  text-align: right;
+}
+.track {
+  height: 8px;
+  background: var(--track);
+  overflow: hidden;
+  border-radius: 8px;
+}
+.track > div {
+  height: 100%;
+  background: var(--solid);
+  border-radius: inherit;
+}
+.diagnosis .num {
+  font-size: 58px;
+  color: var(--tone);
+  margin: 8px 0;
+}
+.diagnosis .track {
+  margin-bottom: 14px;
+}
+ol {
+  padding: 0;
+  list-style: none;
+  margin: 0;
+  counter-reset: item;
+}
+li {
+  position: relative;
+  padding-left: 38px;
+  font-size: 14px;
+  min-height: 30px;
+  margin-top: 14px;
+}
+li:before {
+  counter-increment: item;
+  content: counter(item);
+  position: absolute;
+  left: 0;
+  top: 0;
+}
