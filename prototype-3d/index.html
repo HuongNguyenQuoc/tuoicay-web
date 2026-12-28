@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.svg">
+<title>Trạm Vườn – Bản thử cuộn 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400..700&amp;display=swap" rel="stylesheet">
+<style>
+:root{--page:#fff;--panel:#F3F6F2;--raised:#fff;--hover:#E6ECE5;--line:#DDE4DC;--text:#121A14;--text2:#4A564D;--brand:#1F6B3A;--brand-text:#1F6B3A;--soft:#DFEDE1;--danger:#C62828;--danger-text:#B3261E;--danger-soft:#FBE7E5;--warn:#D9820B;--warn-text:#8A4700;--ok:#3B9A57;--track:#D9E1D8;--l1:#1B4332;--l2:#2D6A4F;--l3:#40916C;color-scheme:light}
+[data-theme=dark]{--page:#0E110F;--panel:#171B18;--raised:#222824;--hover:#2A322C;--line:#2D352F;--text:#F1F4F1;--text2:#B9C3BB;--brand:#2A8048;--brand-text:#74D392;--soft:#1D3526;--danger:#C93A33;--danger-text:#FF938A;--danger-soft:#3D1F1C;--warn:#E09A2B;--warn-text:#F4BA55;--ok:#4CB86C;--track:#333C36;--l1:#2E8B46;--l2:#4CB866;--l3:#79D48F;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;font:400 15px/1.45 'Roboto',system-ui,sans-serif;color:var(--text);background:var(--page);-webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
+h1,h2,.num{font-family:'Roboto',system-ui,sans-serif;font-weight:600;letter-spacing:-.025em;margin:0}
+h1,.num{font-weight:700}
+button,a{font:inherit;color:inherit;text-decoration:none}
+button{border:0;background:none;cursor:pointer}
+:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+.wrap{width:min(1112px,100% - 48px);margin-inline:auto}
+
+/* menu */
+.bar{position:fixed;inset:0 0 auto;z-index:20;height:72px;background:color-mix(in srgb,var(--page) 90%,transparent);backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
+.bar .wrap{height:100%;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.logo{display:flex;align-items:center;gap:10px;font:600 20px 'Roboto',system-ui,sans-serif;letter-spacing:-.02em;white-space:nowrap}
+nav{display:flex;gap:4px}
+nav>a,.set>button{height:42px;padding:0 17px;border-radius:21px;display:flex;align-items:center;gap:6px;font-weight:500;color:var(--text2);white-space:nowrap;transition:background .15s}
+nav>a:hover,.set>button:hover{background:var(--hover)}
+nav>a[aria-current],.set.open>button{background:var(--soft);color:var(--brand-text);font-weight:600}
+.set{position:relative;perspective:900px}
+.set>button svg{transition:transform .25s}.set.open>button svg{transform:rotate(180deg)}
+.menu{position:absolute;top:54px;left:50%;width:304px;margin-left:-152px;padding:10px;background:var(--raised);border:1px solid var(--line);border-radius:20px;box-shadow:0 24px 48px -8px rgb(5 23 10/.28);transform-origin:top;transform:rotateX(-70deg);opacity:0;visibility:hidden;transition:transform .32s cubic-bezier(.2,.8,.2,1),opacity .2s,visibility .32s}
+.set.open .menu{transform:none;opacity:1;visibility:visible}
+.menu button{display:flex;align-items:center;gap:12px;width:100%;padding:7px 8px;border-radius:12px;font-weight:500;text-align:left}
+.menu button:hover{background:var(--hover)}
+.menu i{width:36px;height:36px;border-radius:10px;background:var(--soft);color:var(--brand-text);display:grid;place-items:center}
+.right{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text2);font-size:14px;font-weight:500}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+svg.i{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* 3D hero */
+.hero{height:320vh;background:var(--panel);position:relative}
+.stick{position:sticky;top:0;height:100vh;overflow:hidden}
+.intro{position:absolute;left:max(24px,calc(50% - 556px));top:50%;width:460px;translate:0 -50%;will-change:transform,opacity}
+.intro h1{font-size:clamp(48px,5.2vw,74px);line-height:1;margin:20px 0 22px}
+.intro p{font-size:17px;color:var(--text2);margin:0 0 24px}
+.badge{display:inline-block;padding:4px 10px;border-radius:7px;font-size:12.5px;font-weight:600;background:var(--danger-soft);color:var(--danger-text)}
+.badge.ok{background:var(--soft);color:var(--brand-text)}
+.btn{display:inline-flex;align-items:center;height:46px;padding:0 20px;border-radius:11px;font-weight:600;background:var(--brand);color:#fff}
+.scene{position:absolute;inset:0;perspective:1700px;pointer-events:none}
+.leaf{position:absolute;left:50%;top:50%;width:min(760px,92vw);aspect-ratio:4/3;transform-style:preserve-3d;will-change:transform}
+.leaf>*{position:absolute}
+.photo{inset:0;border-radius:22px;background:url(/design/potato.jpg) center/cover;box-shadow:0 40px 70px -6px rgb(5 23 10/.45)}
+.dim{inset:0;border-radius:22px;background:#081a0d;transform:translateZ(1px)}
+.cut{border:3px solid var(--c);border-radius:8px;overflow:hidden;box-shadow:0 22px 30px -6px rgb(5 23 10/.5)}
+.cut img{position:absolute;max-width:none}
+.tag{padding:4px 10px;border-radius:6px;color:#fff;font-size:14px;font-weight:600;white-space:nowrap}
+
+/* sections */
+.strip{position:relative;margin-top:-56px;display:flex;flex-wrap:wrap;gap:20px 34px;justify-content:space-between;align-items:center;padding:26px 36px;border-radius:24px;background:var(--raised);box-shadow:0 24px 50px -6px rgb(5 23 10/.2)}
+.strip .num{font-size:24px;display:block}.strip span{font-size:13.5px;color:var(--text2)}
+.strip .big{font-size:58px;line-height:1;color:var(--brand-text)}
+.duo{display:grid;grid-template-columns:1.45fr 1fr;gap:24px;margin:72px auto 96px;perspective:1400px}
+.card{background:var(--panel);border-radius:20px;padding:28px;will-change:transform}
+.card h2{font-size:22px}
+.total{display:flex;gap:44px;align-items:center;margin-top:22px}
+.total>.num{font-size:84px;line-height:1}
+.bars{flex:1}.track{display:flex;gap:2px;height:18px;border-radius:9px;overflow:hidden;background:var(--track)}
+.track b{display:block;width:0}
+.leg{display:flex;justify-content:space-between;margin-top:16px;color:var(--text2);font-size:14px}.leg .num{font-size:32px;display:block}
+.dev{perspective:900px;display:grid;place-items:center;padding:34px 0 14px}
+.lcd{background:#1E2A22;padding:14px;border-radius:12px;box-shadow:0 24px 34px -6px rgb(5 23 10/.45);will-change:transform}
+.lcd pre{margin:0;padding:14px 16px;background:#BCD23C;color:#1C2A08;border-radius:5px;font:500 20px/1.35 'Roboto',system-ui,sans-serif}
+.ring{height:260vh;background:var(--panel);position:relative}
+.ring .stick{display:flex;flex-direction:column;justify-content:center;gap:30px}
+.ring h2{font-size:40px}
+.space{height:min(56vh,460px);perspective:1300px;position:relative}
+.wheel{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d;will-change:transform}
+.shot{position:absolute;width:290px;height:380px;left:-145px;top:-190px;border-radius:20px;overflow:hidden;background:center/cover;color:#fff;backface-visibility:hidden;box-shadow:0 24px 44px -6px rgb(5 23 10/.4)}
+.shot div{position:absolute;inset:auto 0 0;padding:80px 20px 20px;background:linear-gradient(transparent,rgb(5 18 10/.92))}
+.shot strong{display:block;font-size:18px;font-weight:600;margin-top:8px}
+@media(max-width:900px){.right span,.dot{display:none}.logo span{display:none}nav>a,.set>button{padding:0 11px;font-size:14px}.duo{grid-template-columns:1fr}.intro{top:27%;width:auto;right:24px}.intro p{display:none}.total{flex-direction:column;align-items:stretch;gap:18px}}
+@media(max-width:560px){nav>a,.set>button{padding:0 8px;font-size:13px}.menu{left:auto;right:-60px;margin:0}.logo{display:none}}
+</style>
+</head>
+<body>
+<header class="bar"><div class="wrap">
+  <a class="logo" href="#top" aria-label="Trạm Vườn"><svg width="30" height="30" viewBox="0 0 28 28"><path d="M4.8 22.4C4 12.8 9.3 4.9 19.6 2.5 16.7 9.2 11.5 15.7 4.8 22.4Z" fill="var(--l1)"/><path d="M6.5 23.6C12.9 16.9 17.8 10.6 20.5 4.3 22 13.3 16.9 21.1 6.5 23.6Z" fill="var(--l2)"/><path d="M22.2 15c1.9 2.5 2.6 4.2 2.6 5.5a2.6 2.6 0 0 1-5.2 0c0-1.3.7-3 2.6-5.5Z" fill="var(--l3)"/></svg><span>Trạm Vườn</span></a>
+  <nav><a href="#top" aria-current="page">Tổng quan</a><a href="#stats">Thống kê</a><a href="#recent">Gần đây</a>
+    <div class="set" id="set"><button aria-expanded="false" aria-haspopup="true">Cài đặt <svg class="i" style="width:16px;height:16px"><use href="#down"/></svg></button><div class="menu"></div></div></nav>
+  <div class="right"><b class="dot"></b><span>Vườn sau nhà</span></div>
+</div></header>
+
+<main id="top">
+<section class="hero" id="hero"><div class="stick">
+  <div class="intro"><span class="badge">Có bệnh</span><h1>Khoai tây<br>bị mốc sương</h1><p>Tìm thấy 4 lá, 2 lá bệnh. Độ tin cậy 97%. Vườn đã dừng phun sương để giữ khô tán lá.</p><a class="btn" href="#stats">Xem thống kê</a></div>
+  <div class="scene"><div class="leaf"><div class="photo"></div><div class="dim"></div></div></div>
+</div></section>
+
+<div class="wrap strip">
+  <div style="display:flex;gap:14px;align-items:center"><b class="num big">62%</b><div><strong style="font-weight:600">Độ ẩm đất</strong><br><span>Vườn sau nhà, trực tuyến</span></div></div>
+  <div><b class="num">29,4°C</b><span>Nhiệt độ</span></div><div><b class="num">71%</b><span>Ẩm không khí</span></div><div><b class="num">12.400 lux</b><span>Ánh sáng</span></div><div><b class="num">78%</b><span>Bể nước</span></div><div><b class="num" style="color:var(--warn-text)">Tạm dừng</b><span>Phun sương</span></div>
+</div>
+
+<section class="wrap duo" id="stats">
+  <div class="card rise"><h2>Thống kê 7 ngày qua</h2><div class="total"><div class="num">89</div><div class="bars"><div class="track"><b data-w="12" style="background:var(--danger)"></b><b data-w="13" style="background:var(--warn)"></b><b data-w="75" style="background:var(--ok)"></b></div>
+    <div class="leg"><div><b class="num" style="color:var(--danger-text)">11</b>Có bệnh</div><div><b class="num" style="color:var(--warn-text)">12</b>Nghi bệnh</div><div><b class="num" style="color:var(--brand-text)">66</b>Khỏe mạnh</div></div></div></div></div>
+  <div class="card rise"><h2>Màn hình LCD ở vườn</h2><div class="dev"><div class="lcd"><pre>BENH 97%
+Khoai tay - moc </pre></div></div></div>
+</section>
+
+<section class="ring" id="recent"><div class="stick"><h2 class="wrap">Hoạt động gần đây</h2><div class="space"><div class="wheel"></div></div></div></section>
+</main>
+
+<svg hidden><defs>
+<symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/></symbol>
+<symbol id="wifi" viewBox="0 0 24 24"><path d="M5 12.5a11 11 0 0 1 14 0M1.4 9a16 16 0 0 1 21.2 0M8.5 16.1a6 6 0 0 1 7 0M12 20h.01"/></symbol>
+<symbol id="leaf" viewBox="0 0 24 24"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10ZM2 21c0-3 1.9-5.4 5-6 2.5-.5 5-2 6-3"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="slid" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol>
+<symbol id="bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a2 2 0 0 0 3.4 0"/></symbol>
+<symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+</defs></svg>
+
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const P = '/design/';
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const mix = (a, b, t) => a + (b - a) * t;
+const ease = t => t * t * (3 - 2 * t);
+
+// Detected leaves: colour, label, box in % of the photo, lift height in px
+const leaves = [
+  ['#C62828', 'Mốc sương 97%', 34.5, 31.8, 22.8, 17.8, 160],
+  ['#C62828', 'Mốc sương 94%', 24.4, 61.5, 19, 18.2, 120],
+  ['#B86A00', 'Nghi ngờ 84%', 47, 51.8, 11.6, 14.5, 205],
+  ['#1F7A40', 'Khỏe mạnh 93%', 6.2, 55.8, 14.5, 33.2, 90]
+];
+const leaf = $('.leaf');
+const layers = leaves.map(([c, label, l, t, w, h, z]) => {
+  const cut = document.createElement('div');
+  cut.className = 'cut';
+  cut.style.cssText = `--c:${c};left:${l}%;top:${t}%;width:${w}%;height:${h}%`;
+  const img = new Image();
+  img.src = P + 'potato.jpg'; img.alt = '';
+  cut.append(img);
+  const tag = document.createElement('div');
+  tag.className = 'tag'; tag.textContent = label;
+  tag.style.cssText = `background:${c};left:${l}%;top:calc(${t}% - 34px)`;
+  leaf.append(cut, tag);
+  return { cut, tag, img, l, t, z };
+});
+const fitCuts = () => {
+  const W = leaf.clientWidth, H = leaf.clientHeight;
+  layers.forEach(o => { o.img.style.cssText = `width:${W}px;height:${H}px;left:${-o.l * W / 100 - 3}px;top:${-o.t * H / 100 - 3}px`; });
+};
+
+// Photo wheel
+const shots = [
+  ['potato', 'Khoai tây, mốc sương', 1], ['tomato', 'Cà chua khỏe mạnh', 0],
+  ['virus', 'Cà chua, xoăn vàng lá', 1], ['setting2', 'Ớt chuông khỏe mạnh', 0],
+  ['mites', 'Cà chua, nhện đỏ', 1], ['setting1', 'Khoai tây khỏe mạnh', 0],
+  ['early', 'Khoai tây, đốm vòng', 1], ['tomato-late-blight', 'Cà chua, mốc sương', 1]
+];
+const wheel = $('.wheel'), step = 360 / shots.length, R = 430;
+shots.forEach(([f, name, sick], i) => {
+  const el = document.createElement('div');
+  el.className = 'shot';
+  el.style.cssText = `background-image:url(${P}${f}.jpg);transform:rotateY(${i * step}deg) translateZ(${R}px)`;
+  el.innerHTML = `<div><span class="badge ${sick ? '' : 'ok'}">${sick ? 'Có bệnh' : 'Khỏe mạnh'}</span><strong>${name}</strong></div>`;
+  wheel.append(el);
+});
+
+// Everything below is driven by the scroll position (mouse wheel or trackpad)
+const progress = el => clamp(-el.getBoundingClientRect().top / (el.offsetHeight - innerHeight));
+const enter = el => clamp((innerHeight - el.getBoundingClientRect().top) / (innerHeight * .75));
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+const hero = $('#hero'), ring = $('#recent'), duo = $('#stats'), cards = $$('.rise'), bars = $$('.track b');
+
+function draw(h, r, d) {
+  const e = ease(clamp(h / .8)), up = 1 - e, wide = innerWidth > 900;
+  const x = wide ? mix(innerWidth * .225, 0, e) : 0, y = wide ? 20 : mix(130, 20, e);
+  leaf.style.transform = `translate(-50%,-50%) translate3d(${x}px,${y}px,0) rotateX(${50 * up}deg) rotateZ(${-30 * up}deg) scale(${mix(wide ? .76 : .86, 1.04, e)})`;
+  $('.dim').style.opacity = .36 * up;
+  layers.forEach(o => {
+    const z = 4 + o.z * up * leaf.clientWidth / 760;
+    o.cut.style.transform = `translateZ(${z}px)`;
+    o.tag.style.transform = `translateZ(${z + 3}px)`;
+    o.tag.style.opacity = clamp((h - .4) / .25);
+  });
+  const out = clamp(h / .32);
+  $('.intro').style.opacity = 1 - out;
+  $('.intro').style.transform = `translate3d(0,${-90 * out}px,0)`;
+  $('.intro').style.visibility = out === 1 ? 'hidden' : '';
+  const q = ease(d);
+  cards.forEach((c, i) => { c.style.transform = `translateY(${70 * (1 - q)}px) rotateX(${-28 * (1 - q)}deg) rotateY(${(i ? -14 : 14) * (1 - q)}deg)`; });
+  bars.forEach(b => { b.style.width = b.dataset.w * q + '%'; });
+  $('.lcd').style.transform = `rotateX(${mix(40, 12, q)}deg) rotateY(${mix(-60, -18, q)}deg)`;
+  wheel.style.transform = `translateZ(${-R}px) rotateY(${-r * (360 - step)}deg)`;
+}
+
+let cur = null;
+function tick() {
+  const goal = [progress(hero), progress(ring), enter(duo)];
+  cur = !cur || still.matches ? goal : cur.map((v, i) => Math.abs(goal[i] - v) < .0004 ? goal[i] : mix(v, goal[i], .14));
+  draw(...cur);
+  requestAnimationFrame(tick);
+}
+addEventListener('resize', fitCuts);
+fitCuts(); tick();
+
+// Settings dropdown
+const set = $('#set'), setBtn = set.firstElementChild;
+$('.menu').innerHTML = [['sun', 'Giao diện'], ['wifi', 'Thiết bị vườn'], ['leaf', 'Cây trồng'], ['clock', 'Lịch tự động'], ['slid', 'Ngưỡng cảnh báo'], ['bell', 'Thông báo'], ['user', 'Tài khoản']]
+  .map(([i, t]) => `<button><i><svg class="i"><use href="#${i}"/></svg></i>${t}</button>`).join('');
+const toggle = on => { set.classList.toggle('open', on); setBtn.setAttribute('aria-expanded', on); };
+setBtn.onclick = () => toggle(!set.classList.contains('open'));
+document.addEventListener('click', e => { if (!set.contains(e.target) || e.target.closest('.menu button')) toggle(false); });
+addEventListener('keydown', e => { if (e.key === 'Escape') toggle(false); });
+
+</script>
+</body>
+</html>
