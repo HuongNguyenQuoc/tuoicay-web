@@ -22,7 +22,7 @@ async function errorFrom(res: Response): Promise<ApiError> {
 }
 
 /** Call the API. Adds the Bearer token. On 401 the session is cleared and we go to /login. */
-export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
+export async function request(path: string, init: RequestInit = {}): Promise<Response> {
   const headers = new Headers(init.headers)
   const token = getToken()
   if (token) headers.set('Authorization', `Bearer ${token}`)
@@ -41,6 +41,11 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
     window.location.assign('/login')
   }
   if (!res.ok) throw await errorFrom(res)
+  return res
+}
+
+export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const res = await request(path, init)
   if (res.status === 204) return undefined as T
   return res.json() as Promise<T>
 }
