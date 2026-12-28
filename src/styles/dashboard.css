@@ -1,0 +1,85 @@
+.original {
+  width: 100%;
+  height: 100%;
+  border-radius: 20px;
+}
+.floating .original {
+  box-shadow: 0 40px 70px -6px #05170a70;
+  filter: brightness(calc(1 - 0.26 * var(--depth)));
+}
+.region {
+  position: absolute;
+  background: transparent;
+  padding: 0;
+  min-height: 0;
+  pointer-events: auto;
+  border-radius: 8px;
+}
+.region,
+.leaf-tooltip {
+  --border: #e5484d;
+  --label: #c62828;
+  --label-text: #fff;
+}
+.region.healthy,
+.leaf-tooltip.healthy {
+  --border: #4caf66;
+  --label: #1f7a40;
+}
+.region.suspect,
+.leaf-tooltip.suspect {
+  --border: #ffac33;
+  --label: #ffa622;
+  --label-text: #281900;
+}
+.floating .region {
+  transform: translateZ(
+    calc(4px + var(--depth) * var(--translateZ-transform, 100px) * var(--scale, 1) / 0.78)
+  );
+  box-shadow: 0 calc(var(--depth) * 22px) calc(var(--depth) * 30px) #05170a80;
+}
+.cut {
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.cut:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 3px solid var(--border);
+}
+.cut img {
+  position: absolute;
+  max-width: none;
+}
+.floating .cut img {
+  opacity: min(1, calc(5 * var(--depth)));
+}
+.region.muted .cut {
+  opacity: 0.42;
+}
+.region.focused {
+  z-index: 5;
+  outline: 2px solid white;
+  outline-offset: 0;
+}
+.leaf-tooltip {
+  position: fixed;
+  z-index: 35;
+  top: 0;
+  left: 0;
+  width: max-content;
+  max-width: calc(100vw - 16px);
+  background: var(--label);
+  color: var(--label-text);
+  font-weight: 600;
+  font-size: 13px;
+  border-radius: 8px;
+  padding: 6px 10px;
+  line-height: 1.4;
+  pointer-events: none;
+  box-shadow: 0 2px 10px #06180944;
+}
