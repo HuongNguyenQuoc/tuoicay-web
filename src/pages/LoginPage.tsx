@@ -1,31 +1,63 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react'
 import { Navigate, useNavigate } from 'react-router'
 import { useAuth } from '../auth/useAuth'
-import { BrandLogo, EyeIcon, MoonIcon, SunIcon } from '../components/Icons'
-import { useTheme } from '../theme'
+import { Icon, Unsupported } from '../components/Ui'
 
 type Tab = 'login' | 'register'
 
-// Same layout and CSS classes as prototype renderLoginScreen() / renderAuthPanel().
 export default function LoginPage() {
   const { session, login, register } = useAuth()
-  const { theme, toggle } = useTheme()
   const navigate = useNavigate()
 
   const [tab, setTab] = useState<Tab>('login')
+  const [formTab, setFormTab] = useState<Tab>('login')
+  const panel = useRef<HTMLDivElement>(null)
+  const switching = tab !== formTab
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [showPass, setShowPass] = useState(false)
 
+  // Wait for the outgoing fields to fade, even when a transition reverses mid-flight.
+  // With reduced motion there are no animations to wait for.
+  useEffect(() => {
+    if (!switching || !panel.current) return
+    let cancelled = false
+    const fades = panel.current
+      .getAnimations()
+      .filter(
+        (animation) => animation instanceof CSSTransition && animation.transitionProperty === 'opacity',
+      )
+    Promise.allSettled(fades.map((fade) => fade.finished)).then(() => {
+      if (!cancelled) setFormTab(tab)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [tab, switching])
+
+  // Keep the tabs centered as the form grows, including validation messages.
+  useLayoutEffect(() => {
+    const host = panel.current
+    const content = host?.firstElementChild
+    if (!host || !content) return
+    const observer = new ResizeObserver(([entry]) => {
+      host.style.height = entry.contentRect.height + 'px'
+    })
+    observer.observe(content)
+    return () => observer.disconnect()
+  }, [formTab])
+
   if (session) return <Navigate to="/" replace />
 
   function switchTab(next: Tab) {
+    if (loading || next === tab) return
     setTab(next)
     setError('')
   }
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
+    if (switching || loading) return
     const f = new FormData(e.currentTarget)
     const email = String(f.get('email'))
     const password = String(f.get('password'))
@@ -47,57 +79,86 @@ export default function LoginPage() {
     }
   }
 
-  const isReg = tab === 'register'
+  const isReg = formTab === 'register'
+  const registering = tab === 'register'
   const passType = showPass ? 'text' : 'password'
 
   return (
-    <div className="screen-login">
-      <div className="login-bg">
-        <img src="/leaves/garden_hero.jpg" alt="Nhà kính trồng cà chua" />
-      </div>
-      <div className="login-bg-scrim" />
-
-      <button type="button" className="login-theme-btn" onClick={toggle} aria-label="Chuyển giao diện sáng tối">
-        {theme === 'dark' ? <SunIcon /> : <MoonIcon />}
-        <span>{theme === 'dark' ? 'Sáng' : 'Tối'}</span>
-      </button>
-
+    <div className={registering ? 'screen-login register' : 'screen-login'}>
+      <section className="welcome">
+        <div className="brand">
+          <Icon name="whiteLogo" />
+          Trạm Vườn
+        </div>
+        <h1>
+          Nhìn lá, biết bệnh.
+          <br />
+          Tưới đúng lúc.
+        </h1>
+        <p>Theo dõi vườn cà chua, khoai tây và ớt chuông ngay trên máy tính.</p>
+      </section>
       <div className="login-center">
         <div className="login-card">
-          <div className="login-card-brand">
-            <div className="brand-mark">
-              <BrandLogo />
-              <span>Trạm Vườn</span>
-            </div>
-          </div>
-
-          <div className={`auth-tabs ${isReg ? 'mode-register' : ''}`}>
+          <div className={`auth-tabs ${registering ? 'mode-register' : ''}`}>
             <span className="auth-tab-indicator" />
-            <button type="button" className={!isReg ? 'active' : ''} onClick={() => switchTab('login')}>
+            <button
+              type="button"
+              disabled={loading}
+              aria-pressed={!registering}
+              className={!registering ? 'active' : ''}
+              onClick={() => switchTab('login')}
+            >
               Đăng nhập
             </button>
-            <button type="button" className={isReg ? 'active' : ''} onClick={() => switchTab('register')}>
+            <button
+              type="button"
+              disabled={loading}
+              aria-pressed={registering}
+              className={registering ? 'active' : ''}
+              onClick={() => switchTab('register')}
+            >
               Đăng ký
             </button>
           </div>
 
-          <div className="auth-panel-host">
-            {/* key={tab}: React makes a new form when the tab changes, so the fields are emptied */}
-            <div className="auth-panel-anim" key={tab}>
+          <div ref={panel} className="auth-panel-host" inert={switching}>
+            <div className="auth-panel-anim" key={formTab}>
               <h2>{isReg ? 'Tạo tài khoản mới' : 'Đăng nhập tài khoản'}</h2>
               <form onSubmit={onSubmit}>
                 {isReg && (
                   <div className="field">
                     <label htmlFor="gardenName">Tên vườn</label>
-                    <input id="gardenName" name="gardenName" className="input" placeholder="Ví dụ: Vườn sân thượng" maxLength={100} required />
+                    <input
+                      id="gardenName"
+                      name="gardenName"
+                      className="input"
+                      placeholder="Ví dụ: Vườn sân thượng"
+                      maxLength={100}
+                      required
+                    />
                   </div>
                 )}
                 <div className="field">
                   <label htmlFor="email">Email</label>
-                  <input id="email" name="email" className="input" type="email" placeholder="ten@domain.vn" autoComplete="email" required />
+                  <input
+                    id="email"
+                    name="email"
+                    className="input"
+                    type="email"
+                    placeholder="ten@domain.vn"
+                    autoComplete="email"
+                    required
+                  />
                 </div>
                 <div className="field">
-                  <label htmlFor="password">Mật khẩu</label>
+                  <div className="between">
+                    <label htmlFor="password">Mật khẩu</label>
+                    {!isReg && (
+                      <Unsupported title="Quên mật khẩu?" style="text-link">
+                        Quên mật khẩu?
+                      </Unsupported>
+                    )}
+                  </div>
                   <div className="input-wrap">
                     <input
                       id="password"
@@ -110,15 +171,29 @@ export default function LoginPage() {
                       autoComplete={isReg ? 'new-password' : 'current-password'}
                       required
                     />
-                    <button type="button" className="input-icon-btn" aria-label="Hiện mật khẩu" onClick={() => setShowPass(!showPass)}>
-                      <EyeIcon />
+                    <button
+                      type="button"
+                      className="input-icon-btn"
+                      aria-label={showPass ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+                      onClick={() => setShowPass(!showPass)}
+                    >
+                      <Icon name="eye" />
                     </button>
                   </div>
                 </div>
                 {isReg ? (
-                  <div className="field" style={{ marginBottom: 18 }}>
+                  <div className="field">
                     <label htmlFor="password2">Nhập lại mật khẩu</label>
-                    <input id="password2" name="password2" className="input" type={passType} placeholder="Nhập lại mật khẩu" minLength={8} autoComplete="new-password" required />
+                    <input
+                      id="password2"
+                      name="password2"
+                      className="input"
+                      type={passType}
+                      placeholder="Nhập lại mật khẩu"
+                      minLength={8}
+                      autoComplete="new-password"
+                      required
+                    />
                   </div>
                 ) : (
                   <label className="checkbox-row">
@@ -127,15 +202,23 @@ export default function LoginPage() {
                   </label>
                 )}
 
-                {error && <p className="form-error" role="alert">{error}</p>}
+                {error && (
+                  <p className="form-error" role="alert">
+                    {error}
+                  </p>
+                )}
 
-                <button type="submit" className="btn btn-primary btn-lg btn-block btn-auth-submit" disabled={loading}>
+                <button type="submit" className="primary block" disabled={loading}>
                   {loading ? (
                     <>
                       <span className="btn-spinner" />
                       <span>{isReg ? 'Đang tạo tài khoản...' : 'Đang đăng nhập...'}</span>
                     </>
-                  ) : isReg ? 'Tạo tài khoản' : 'Đăng nhập'}
+                  ) : isReg ? (
+                    'Tạo tài khoản'
+                  ) : (
+                    'Đăng nhập'
+                  )}
                 </button>
               </form>
             </div>
