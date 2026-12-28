@@ -1,0 +1,36 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 26px;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 8px;
+  color: var(--tone, var(--secondary));
+  background: var(--tint, var(--hover));
+}
+.toggle {
+  height: 26px;
+  min-height: 26px;
+  width: 44px;
+  border-radius: 16px;
+  padding: 0;
+  background: var(--track);
+  position: relative;
+}
+.toggle[aria-checked='false']::before {
+  position: absolute;
+  content: '';
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: white;
+}
+.toggle .icon {
+  width: 100%;
+}
+.toggle img {
+  width: auto;
+}
