@@ -1,9 +1,11 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './App.tsx'
-import './styles/prototype.css' // design copied from prototype/styles.css (same class names)
-import './styles/app.css' // small extras for the React app
 import { initTheme } from './theme'
+import './styles/garden.css'
+import './styles/dashboard.css'
+import './styles/pages.css'
+import './styles/responsive.css'
 
 initTheme()
 
