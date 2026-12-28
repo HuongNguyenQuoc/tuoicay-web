@@ -391,3 +391,207 @@ nav .active {
   font-size: 14px;
   overflow-wrap: anywhere;
 }
+@property --auth-progress {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+.screen-login {
+  --auth-motion: 900ms cubic-bezier(0.42, 0, 0.22, 1);
+  --card-width: min(544px, 48vw);
+  --copy-inset: clamp(16px, 12vw - 116px, 40px);
+  container-type: inline-size;
+  isolation: isolate;
+  position: relative;
+  overflow: clip;
+  min-height: 100svh;
+  padding: 24px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  background-color: #123628;
+}
+.screen-login::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -30px 0;
+  background:
+    linear-gradient(0deg, #041608c4, #05160922 80%),
+    url('/design/garden.jpg') center / cover;
+  transform: translateY(-30px);
+  transition: transform var(--auth-motion);
+}
+.screen-login.register::before {
+  transform: translateY(30px);
+}
+.welcome,
+.login-center {
+  grid-area: 1 / 1;
+}
+.welcome {
+  color: white;
+  align-self: end;
+  justify-self: start;
+  width: min(640px, 100% - var(--card-width) - var(--copy-inset) - 32px);
+  margin: 0 0 40px var(--copy-inset);
+}
+@media (min-width: 801px) {
+  .welcome,
+  .login-center {
+    transition: --auth-progress var(--auth-motion);
+  }
+  .register .welcome,
+  .register .login-center {
+    --auth-progress: 1;
+  }
+  .welcome {
+    /* Fade within the clear space on each side, even if the slide reverses. */
+    --fade-distance: 0.018;
+    --travel: calc(100cqw - 100% - 2 * var(--copy-inset) - 8px);
+    --from-edge: min(var(--auth-progress), 1 - var(--auth-progress));
+    opacity: clamp(0, 1 - var(--from-edge) / var(--fade-distance), 1);
+    transform: translateX(calc(var(--travel) * var(--auth-progress)));
+  }
+  .login-center {
+    transform: translateX(calc((100% - 100cqw) * var(--auth-progress)));
+  }
+}
+@media (min-width: 1344px) {
+  .welcome {
+    --fade-distance: 0.04;
+  }
+}
+@media (min-width: 1440px) {
+  .welcome {
+    --fade-distance: 0.1;
+  }
+}
+.welcome .brand {
+  font-size: 31px;
+  gap: 12px;
+}
+.welcome h1 {
+  font-size: clamp(46px, 4.45vw, 64px);
+  margin: 18px 0;
+  line-height: 1.12;
+}
+.welcome p {
+  color: white;
+  font-size: 17px;
+}
+.login-center {
+  width: var(--card-width);
+  justify-self: end;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  border-radius: 22px;
+  background: var(--page);
+  padding: clamp(32px, 6svh, 72px) 48px;
+}
+.auth-tabs {
+  position: relative;
+  isolation: isolate;
+}
+.auth-tab-indicator {
+  position: absolute;
+  inset: 4px auto 4px 4px;
+  width: calc(50% - 6px);
+  background: var(--raised);
+  border-radius: 9px;
+  z-index: -1;
+  transition: transform 450ms ease-in-out;
+}
+.mode-register .auth-tab-indicator {
+  transform: translateX(calc(100% + 4px));
+}
+.auth-panel-host {
+  transition:
+    height 460ms ease-in-out,
+    opacity 350ms ease-out,
+    transform 350ms ease-out;
+}
+.auth-panel-host[inert] {
+  opacity: 0;
+  transform: translateY(8px);
+  transition-duration: 460ms, 240ms, 240ms;
+}
+.auth-panel-anim {
+  display: flow-root;
+}
+.auth-tabs,
+.segments {
+  display: flex;
+  gap: 4px;
+  background: var(--hover);
+  padding: 4px;
+  border-radius: 12px;
+}
+.auth-tabs button,
+.segments button {
+  background: none;
+  flex: 1;
+  min-height: 42px;
+  font-weight: 500;
+  border-radius: 9px;
+  white-space: nowrap;
+  color: var(--secondary);
+}
+.auth-tabs .active,
+.segments .active {
+  color: var(--text);
+  font-weight: 600;
+}
+.segments .active {
+  background: var(--raised);
+}
+.auth-panel-anim h2 {
+  font-size: 30px;
+  margin: 41px 0 20px;
+}
+.login-card form {
+  display: grid;
+  gap: 20px;
+}
+.field {
+  display: grid;
+  gap: 7px;
+  font-size: 13.5px;
+  font-weight: 500;
+}
+.field .input {
+  width: 100%;
+  font-size: 15px;
+  font-weight: 500;
+}
+.input-wrap {
+  position: relative;
+}
+.input-icon-btn {
+  position: absolute;
+  right: 0;
+  top: 2px;
+  background: none;
+  padding: 0 14px;
+}
+.input-wrap input.input {
+  padding-right: 48px;
+}
+.checkbox-row {
+  font-size: 14px;
+  gap: 10px;
+  cursor: pointer;
+}
+.checkbox-row input {
+  appearance: none;
+  margin: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+}
+.checkbox-row input:checked {
+  background: var(--brand) url('/design/tick.svg') center no-repeat;
+  border-color: var(--brand);
+}
