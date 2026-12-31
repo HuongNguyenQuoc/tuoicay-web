@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { type Detail, percent, score, cropOf, crops, disease, mist } from '../api/garden'
+import { type Detail, diagnosisPercent, cropOf, crops, disease, mist } from '../api/garden'
 import { usePhoto } from '../api/usePhoto'
 import { Badge } from './Ui'
 import { Regions } from './Regions'
@@ -39,7 +39,7 @@ export default function LeafScene({ a }: { a: Detail }) {
                 Phát hiện {a.leavesFound} vùng lá, đã phân tích {a.leaves.length} vùng.
                 {diseased > 0 && ` ${diseased} vùng có bệnh.`}
                 {suspect > 0 && ` ${suspect} vùng nghi bệnh.`} Độ tin cậy{' '}
-                {score(a) == null ? '—' : percent(score(a)!)}.{' '}
+                {diagnosisPercent(a) ?? '—'}.{' '}
                 {a.commands?.some((c) => c.command.startsWith('MIST:') && c.ackAt)
                   ? 'Thiết bị đã phản hồi'
                   : 'Đề xuất'}{' '}

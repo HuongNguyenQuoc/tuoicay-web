@@ -202,6 +202,14 @@ export function score(a: Analysis | Leaf) {
   if (a.diseaseProb == null) return undefined
   return a.level === 'healthy' ? 1 - a.diseaseProb : a.diseaseProb
 }
+export function diagnosisPercent(a: Analysis) {
+  if (a.status !== 'ok') return undefined
+  // Reuse the whole percentage saved for the LCD, including historical results.
+  const lcdPercent = a.lcdLine1?.match(/\b(?:100|\d{1,2})%/)?.[0]
+  if (lcdPercent) return lcdPercent
+  const value = score(a)
+  return value == null ? undefined : Math.floor(value * 100) + '%'
+}
 export function time(iso: string, year = false) {
   const date = new Date(iso)
   return (

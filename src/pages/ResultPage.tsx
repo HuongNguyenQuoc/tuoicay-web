@@ -9,6 +9,7 @@ import {
   rememberSource,
   time,
   mist,
+  diagnosisPercent,
   score,
   title,
   percent,
@@ -65,7 +66,7 @@ function Result({ a }: { a: Detail }) {
       container.scrollTop += delta - (container.clientHeight - row.offsetHeight) / 2
   }
 
-  const confidence = score(a)
+  const confidence = diagnosisPercent(a)
   const valid = a.status === 'ok'
   const ack = a.commands?.find((c) => c.command.startsWith('MIST:'))
   const advice = !valid
@@ -233,11 +234,11 @@ function Result({ a }: { a: Detail }) {
             {confidence != null && (
               <>
                 <div className="row">
-                  <strong className="num">{percent(confidence)}</strong>
+                  <strong className="num">{confidence}</strong>
                   <small>độ tin cậy</small>
                 </div>
                 <div className="track">
-                  <div style={{ width: percent(confidence) }} />
+                  <div style={{ width: confidence }} />
                 </div>
               </>
             )}

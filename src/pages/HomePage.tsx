@@ -9,6 +9,7 @@ import {
   cropKeys,
   crops,
   cropOf,
+  diagnosisPercent,
   labels,
   disease,
   title,
@@ -292,6 +293,7 @@ function Recent({ items }: { items: Analysis[] }) {
 }
 export function PhotoCard({ a, compact = false }: { a: Analysis; compact?: boolean }) {
   const { url, error } = usePhoto(a.id)
+  const confidence = diagnosisPercent(a)
   return (
     <Link className={'photo' + (compact ? ' compact' : '')} to={'/analyses/' + a.id}>
       {url ? (
@@ -309,9 +311,8 @@ export function PhotoCard({ a, compact = false }: { a: Analysis; compact?: boole
           {compact
             ? time(a.createdAt)
             : a.status === 'ok'
-              ? (a.diseaseProb != null
-                  ? percent(a.level === 'healthy' ? 1 - a.diseaseProb : a.diseaseProb) + ', '
-                  : '') + ['', 'phun bình thường', 'dừng phun', 'tăng phun'][a.mistMode]
+              ? (confidence ? confidence + ', ' : '') +
+                ['', 'phun bình thường', 'dừng phun', 'tăng phun'][a.mistMode]
               : 'Cần chụp lại ảnh'}
         </small>
       </div>
